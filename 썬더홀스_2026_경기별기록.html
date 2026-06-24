@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>썬더홀스 2026 경기별 기록 · 최근 폼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1120; --bg2:#0e1626; --panel:#121d33; --panel2:#16223d;
+    --line:#26334e; --line-soft:#1d2840;
+    --ink:#eef3fb; --ink-dim:#9aa8c6; --ink-faint:#6a799c;
+    --amber:#ffb02e; --amber-soft:rgba(255,176,46,.14);
+    --green:#37d27a; --red:#ff6b6b; --me:#46bcff; --me-tint:rgba(70,188,255,.12);
+    --row-alt:rgba(255,255,255,.018);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 80% -8%, rgba(255,176,46,.10), transparent 60%),
+      radial-gradient(900px 480px at 0% 0%, rgba(70,188,255,.08), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 40%);
+    color:var(--ink); font-family:"IBM Plex Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5; min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 20px 60px}
+
+  /* hero */
+  .board{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:24px 26px;position:relative;overflow:hidden}
+  .board::before{content:"⚾";position:absolute;right:-10px;top:-26px;font-size:150px;opacity:.05;transform:rotate(10deg)}
+  .eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:9px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--amber)}
+  .title{font-family:"Black Han Sans",sans-serif;font-size:clamp(30px,5.5vw,46px);line-height:1;margin:0;background:linear-gradient(180deg,#fff,#cdd9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{font-family:"Anton",sans-serif;letter-spacing:.14em;color:var(--ink-faint);font-size:12.5px;text-transform:uppercase;margin-top:6px}
+
+  .timeline{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .gchip{background:rgba(8,13,24,.5);border:1px solid var(--line-soft);border-radius:11px;padding:8px 11px;min-width:96px;border-top:3px solid var(--line)}
+  .gchip.w{border-top-color:var(--green)} .gchip.l{border-top-color:var(--red)}
+  .gchip .gd{font-size:11px;color:var(--ink-faint)}
+  .gchip .go{font-size:12.5px;font-weight:600;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+  .gchip .gs{font-family:"Anton",sans-serif;font-size:17px;letter-spacing:.02em}
+  .gchip.w .gs{color:var(--green)} .gchip.l .gs{color:var(--red)}
+  .gchip .rb{font-size:10px;font-weight:700;margin-left:5px;padding:1px 5px;border-radius:4px}
+  .gchip.w .rb{background:rgba(55,210,122,.16);color:var(--green)}
+  .gchip.l .rb{background:rgba(255,107,107,.14);color:var(--red)}
+
+  /* tabs */
+  .tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:4px;gap:3px;margin:22px 0 14px}
+  .tab{appearance:none;border:0;background:transparent;color:var(--ink-dim);font-family:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:8px;cursor:pointer;transition:all .14s}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:var(--amber);color:#1a1205}
+
+  .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--ink-dim);font-family:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer;transition:all .14s}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .seg.amber button.on{background:var(--amber);color:#1a1205;box-shadow:none}
+  .seglabel{font-size:12px;color:var(--ink-faint);margin-right:2px}
+  select.picker{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;min-width:200px}
+  select.picker:focus{outline:2px solid var(--amber);outline-offset:1px}
+
+  .note{font-size:12px;color:var(--ink-faint);margin:0 2px 12px}
+
+  /* table */
+  .tablewrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--panel);max-height:70vh}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+  thead th{position:sticky;top:0;z-index:3;background:#0f1830;color:var(--ink-dim);font-size:11.5px;font-weight:600;text-align:right;padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+  thead th .ar{color:var(--amber);font-size:9px;opacity:0}
+  thead th[aria-sort="ascending"] .ar,thead th[aria-sort="descending"] .ar{opacity:1}
+  thead th[aria-sort="ascending"],thead th[aria-sort="descending"]{color:var(--ink)}
+  thead th.name{left:0;z-index:5;text-align:left;min-width:128px}
+  tbody td{padding:10px 12px;text-align:right;font-size:13px;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+  tbody tr:nth-child(even) td{background:var(--row-alt)}
+  tbody td.name{position:sticky;left:0;z-index:2;text-align:left;background:var(--panel);border-right:1px solid var(--line)}
+  tbody tr:nth-child(even) td.name{background:#141f37}
+  tbody tr:hover td{background-image:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05))}
+  tbody tr.me td{background-image:linear-gradient(var(--me-tint),var(--me-tint))}
+  td.lead{color:var(--amber);font-weight:700}
+  .who-cell{display:flex;align-items:center;gap:9px}
+  .no{font-size:10.5px;color:var(--ink-dim);font-weight:600;border:1px solid var(--line);border-radius:5px;padding:1px 5px;min-width:24px;text-align:center}
+  .nm{font-weight:600;font-size:13.5px}
+  tr.me .nm{color:var(--me)}
+  .metag{font-size:9.5px;font-weight:700;color:#06283b;background:var(--me);border-radius:4px;padding:1px 5px;margin-left:2px}
+  .up{color:var(--green);font-size:11px;margin-left:5px}
+  .down{color:var(--red);font-size:11px;margin-left:5px}
+  .res-w{color:var(--green);font-weight:700}
+  .res-l{color:var(--red);font-weight:700}
+  .dim{color:var(--ink-faint)}
+
+  /* player splits */
+  .splits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:4px 0 20px}
+  .scard{background:linear-gradient(165deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .scard.hl{border-left:3px solid var(--amber)}
+  .scard .lab{font-size:11px;letter-spacing:.04em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:9px;display:flex;justify-content:space-between}
+  .scard .lab .gp{color:var(--ink-faint)}
+  .scard .big{font-family:"Anton",sans-serif;font-size:30px;line-height:1;color:var(--amber)}
+  .scard .big .u{font-size:13px;color:var(--ink-dim);font-family:"IBM Plex Sans KR";margin-left:6px}
+  .scard .sub{margin-top:9px;font-size:12.5px;color:var(--ink-dim);display:flex;flex-wrap:wrap;gap:4px 12px}
+  .scard .sub b{color:var(--ink);font-weight:600}
+  .phead{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .phead .pn{font-family:"Black Han Sans",sans-serif;font-size:26px}
+  .phead .pno{font-family:"Anton",sans-serif;font-size:18px;color:var(--amber)}
+  .phead .ptag{font-size:11px;color:var(--ink-faint);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+  .logtitle{font-size:13px;font-weight:600;color:var(--ink-dim);margin:18px 2px 8px;letter-spacing:.02em}
+  .hide{display:none}
+  footer{margin-top:22px;color:var(--ink-faint);font-size:12px;line-height:1.7}
+  footer b{color:var(--ink-dim)}
+  @media (max-width:640px){.wrap{padding:18px 12px 50px}.board{padding:18px}select.picker{min-width:150px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="board">
+    <p class="eyebrow">GAMEONE · 경기별 기록 분석</p>
+    <h1 class="title">썬더홀스 경기로그 · 최근 폼</h1>
+    <div class="subtitle">Thunder Horse · 2026 · 8 Games (1W 7L)</div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="form" aria-selected="true">최근 폼 비교</button>
+    <button class="tab" role="tab" data-view="player" aria-selected="false">선수별 경기기록</button>
+  </div>
+
+  <!-- VIEW: form comparison -->
+  <section id="view-form">
+    <div class="controls">
+      <span class="seglabel">기간</span>
+      <div class="seg amber" id="winSeg">
+        <button data-win="3" class="on">최근 3경기</button>
+        <button data-win="5">최근 5경기</button>
+        <button data-win="99">시즌 전체</button>
+      </div>
+      <span class="seglabel">구분</span>
+      <div class="seg" id="typeSeg">
+        <button data-type="bat" class="on">타자</button>
+        <button data-type="pit">투수</button>
+      </div>
+    </div>
+    <p class="note" id="formNote"></p>
+    <div class="tablewrap"><table id="formTable"><thead></thead><tbody></tbody></table></div>
+    <p class="note">타율 옆 <span class="up">▲</span>/<span class="down">▼</span> 는 같은 선수의 시즌 타율 대비 최근 성적의 등락입니다. 노란색은 해당 기간 부문 1위.</p>
+  </section>
+
+  <!-- VIEW: player log -->
+  <section id="view-player" class="hide">
+    <div class="controls">
+      <span class="seglabel">선수</span>
+      <select class="picker" id="playerPick"></select>
+    </div>
+    <div id="playerHead"></div>
+    <div class="splits" id="playerSplits"></div>
+    <div id="playerLogs"></div>
+  </section>
+
+  <footer>
+    데이터 출처: <b>gameone.kr</b> 박스스코어 · <b>2026 시즌 8경기</b> · 생성일 2026-06-24<br>
+    타자 경기기록은 박스스코어 제공 항목(타수·안타·타점·득점·도루) 기준입니다. · 이닝의 ⅓·⅔ 는 아웃카운트로 합산해 방어율·WHIP를 계산합니다.
+  </footer>
+</div>
+
+<script>
+/* ===== Per-game data (index 0 = most recent) ===== */
+/* bat row: [no,name,AB,H,RBI,R,SB]   pit row: [no,name,result,IP,H,BB,K,R,ER] */
+const GAMES = [
+ {d:"06.07",opp:"야사모",us:6,them:13,res:"L",
+  bat:[["33","이정현",3,1,0,1,2],["6","김지성",2,0,0,0,0],["86","김경훈",3,1,0,1,1],["25","박정호",2,1,1,1,2],["20","안병현",3,2,1,2,3],["8","이웅",2,1,1,0,1],["9","서찬준",2,1,0,0,0],["31","현태",0,0,0,1,1],["32","조완제",2,0,0,0,0]],
+  pit:[["14","남희수","패","2",0,7,2,5,3],["86","김경훈","-","2",2,5,0,7,3]]},
+ {d:"05.17",opp:"맥파이스",us:9,them:11,res:"L",
+  bat:[["33","이정현",2,0,0,1,0],["6","김지성",2,1,0,2,2],["25","박정호",2,2,3,3,3],["98","김동현",3,1,0,1,1],["20","안병현",3,2,3,1,1],["52","오광희",2,0,1,0,0],["32","조완제",3,1,0,0,0],["58","성인혁",2,0,0,0,0],["31","현태",2,0,0,1,1]],
+  pit:[["20","안병현","-","3",4,3,2,7,2],["98","김동현","패","1 ⅔",3,4,2,4,2]]},
+ {d:"05.10",opp:"비너스",us:20,them:9,res:"W",
+  bat:[["33","이정현",4,2,1,3,4],["86","김경훈",3,2,2,3,1],["5","성무현",4,3,3,3,2],["100","김진우",3,3,2,4,1],["6","김지성",2,1,1,1,2],["25","박정호",3,1,3,2,0],["14","남희수",4,2,2,1,2],["9","서찬준",4,1,2,1,0],["56","조병찬",4,1,0,2,0]],
+  pit:[["86","김경훈","승","3",8,3,6,9,8],["100","김진우","-","1",0,1,3,0,0]]},
+ {d:"04.19",opp:"빠던마스터즈",us:9,them:12,res:"L",
+  bat:[["14","남희수",4,1,0,1,0],["6","김지성",2,0,0,1,1],["86","김경훈",3,0,0,1,1],["100","김진우",2,2,1,2,3],["32","조완제",3,0,1,0,0],["8","이웅",3,2,1,1,0],["58","성인혁",1,0,0,1,1],["9","서찬준",3,1,0,1,1],["0","구건모",1,0,0,1,0],["33","이정현",0,0,0,0,1]],
+  pit:[["0","구건모","-","4",3,1,5,5,4],["14","남희수","패","0 ⅔",2,2,1,5,5],["86","김경훈","-","0 ⅓",3,0,0,2,2]]},
+ {d:"04.12",opp:"YG도브스",us:4,them:12,res:"L",
+  bat:[["20","안병현",3,2,1,1,1],["5","성무현",2,1,0,2,3],["86","김경훈",3,1,1,0,0],["98","김동현",2,0,0,0,2],["25","박정호",2,0,0,0,0],["33","이정현",0,0,0,0,1],["0","강민규",1,0,0,0,2],["8","이웅",2,0,0,0,0],["32","조완제",1,0,0,0,0],["52","오광희",1,0,0,0,2],["31","현태",1,0,0,0,0],["58","성인혁",1,0,0,1,1]],
+  pit:[["86","김경훈","패","3",3,4,4,6,2],["20","안병현","-","1 ⅔",4,3,2,6,4]]},
+ {d:"04.05",opp:"Sinhwa Bulls",us:10,them:13,res:"L",
+  bat:[["98","김동현",1,0,1,0,2],["86","김경훈",3,1,0,1,1],["25","박정호",1,0,0,0,0],["32","조완제",2,1,0,1,1],["100","김진우",3,0,0,1,1],["5","성무현",2,1,1,2,1],["52","오광희",2,1,1,2,3],["20","안병현",2,1,0,2,2],["31","현태",1,0,0,1,2],["8","이웅",1,0,0,0,0]],
+  pit:[["9","서찬준","패","0",0,4,0,3,3],["14","남희수","-","1",2,2,1,5,5],["86","김경훈","-","1",3,2,2,5,1],["100","김진우","-","2",2,1,5,0,0]]},
+ {d:"03.22",opp:"신품야구단",us:8,them:10,res:"L",
+  bat:[["33","이정현",1,1,0,3,2],["6","김지성",3,1,1,1,2],["98","김동현",2,1,3,1,1],["86","김경훈",2,1,0,1,1],["5","성무현",2,0,1,0,1],["9","서찬준",1,0,0,0,1],["58","성인혁",1,0,0,0,0],["31","현태",1,0,0,1,1],["14","남희수",1,0,0,1,0]],
+  pit:[["86","김경훈","패","3 ⅓",9,3,5,10,9]]},
+ {d:"03.08",opp:"고마야구단",us:6,them:11,res:"L",
+  bat:[["33","이정현",2,1,0,2,1],["98","김동현",2,1,0,1,0],["86","김경훈",2,0,0,0,0],["114","김성훈",1,0,1,0,0],["6","김지성",1,0,1,1,0],["5","성무현",1,1,0,1,0],["56","조병찬",0,0,0,0,0],["25","박정호",1,1,3,1,0],["9","서찬준",2,0,0,0,0],["31","현태",2,1,0,0,1],["32","조완제",1,0,0,0,0],["8","이웅",1,0,0,0,0]],
+  pit:[["86","김경훈","패","4",9,6,7,11,5]]}
+];
+const ME = "박정호";
+
+/* ===== helpers ===== */
+const ipToOuts = s => { s=String(s); let f=0; if(s.includes("⅓"))f=1; else if(s.includes("⅔"))f=2; return (parseInt(s)||0)*3+f; };
+const outsToIp = o => Math.floor(o/3)+"."+(o%3);
+const f3 = x => x.toFixed(3).replace(/^0\./,".");
+const eraOf = (er,outs)=> outs>0 ? (er*27/outs) : null;
+const whipOf = (h,bb,outs)=> outs>0 ? ((h+bb)*3/outs) : null;
+
+function players(){
+  const m = new Map();
+  GAMES.forEach(g=>{
+    g.bat.forEach(r=>{ if(!m.has(r[1])) m.set(r[1],{name:r[1],no:r[0],bats:0,pits:0}); m.get(r[1]).bats++; });
+    g.pit.forEach(r=>{ if(!m.has(r[1])) m.set(r[1],{name:r[1],no:r[0],bats:0,pits:0}); m.get(r[1]).pits++; });
+  });
+  return [...m.values()];
+}
+function aggBat(name,n){
+  let o={gp:0,ab:0,h:0,rbi:0,r:0,sb:0};
+  GAMES.slice(0,n).forEach(g=>{const x=g.bat.find(b=>b[1]===name);if(x){o.gp++;o.ab+=x[2];o.h+=x[3];o.rbi+=x[4];o.r+=x[5];o.sb+=x[6];}});
+  o.avg = o.ab>0 ? o.h/o.ab : null;
+  return o;
+}
+function aggPit(name,n){
+  let o={gp:0,outs:0,h:0,bb:0,k:0,r:0,er:0,w:0,l:0,s:0};
+  GAMES.slice(0,n).forEach(g=>{const x=g.pit.find(p=>p[1]===name);if(x){o.gp++;o.outs+=ipToOuts(x[3]);o.h+=x[4];o.bb+=x[5];o.k+=x[6];o.r+=x[7];o.er+=x[8];if(x[2]==="승")o.w++;if(x[2]==="패")o.l++;if(x[2]==="세")o.s++;}});
+  o.era = eraOf(o.er,o.outs); o.whip = whipOf(o.h,o.bb,o.outs);
+  return o;
+}
+
+/* ===== hero timeline ===== */
+document.getElementById("timeline").innerHTML = GAMES.map(g=>{
+  const cls = g.res==="W"?"w":"l";
+  return `<div class="gchip ${cls}"><div class="gd">${g.d}</div><div class="go">vs ${g.opp}</div>
+    <div class="gs">${g.us}:${g.them}<span class="rb">${g.res==="W"?"승":"패"}</span></div></div>`;
+}).join("");
+
+/* ===== view switch ===== */
+let view="form";
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b===t));
+  view=t.dataset.view;
+  document.getElementById("view-form").classList.toggle("hide",view!=="form");
+  document.getElementById("view-player").classList.toggle("hide",view!=="player");
+}));
+
+/* ===== FORM comparison ===== */
+let win=3, ptype="bat", sortKey=null, sortDir=-1;
+document.querySelectorAll("#winSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#winSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  win=+b.dataset.win; sortKey=null; renderForm();
+}));
+document.querySelectorAll("#typeSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#typeSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  ptype=b.dataset.type; sortKey=null; renderForm();
+}));
+
+const batCols=[
+  {k:"gp",l:"경기"},{k:"ab",l:"타수"},{k:"h",l:"안타",lead:1},{k:"avg",l:"타율",fmt:"avg",lead:1,trend:1},
+  {k:"rbi",l:"타점",lead:1},{k:"r",l:"득점"},{k:"sb",l:"도루"}
+];
+const pitCols=[
+  {k:"gp",l:"경기"},{k:"ipDisp",l:"이닝"},{k:"era",l:"방어율",fmt:"era",leadLow:1},
+  {k:"k",l:"탈삼진",lead:1},{k:"bb",l:"볼넷"},{k:"r",l:"실점"},{k:"er",l:"자책"},{k:"whip",l:"WHIP",fmt:"num2",leadLow:1}
+];
+
+function renderForm(){
+  const wlabel = win===99?"시즌 전체":("최근 "+win+"경기");
+  const n = win===99?GAMES.length:win;
+  document.getElementById("formNote").textContent =
+    (ptype==="bat"?"타자":"투수")+" · "+wlabel+" 기준 (출전 선수만 표시, 항목 클릭 시 정렬)";
+  const cols = ptype==="bat"?batCols:pitCols;
+  let rows = players().filter(p=> ptype==="bat"?p.bats>0:p.pits>0).map(p=>{
+    if(ptype==="bat"){const a=aggBat(p.name,n); const s=aggBat(p.name,GAMES.length);
+      return {no:p.no,name:p.name,...a, seasonAvg:s.avg, _gp:a.gp};}
+    else {const a=aggPit(p.name,n); return {no:p.no,name:p.name,...a, ipDisp:outsToIp(a.outs), _gp:a.gp};}
+  }).filter(r=>r._gp>0);
+
+  // leaders
+  const leadVal={};
+  cols.forEach(c=>{
+    if(c.lead){ leadVal[c.k]=Math.max(...rows.map(r=>r[c.k]===null?-1:r[c.k])); if(leadVal[c.k]<=0&&c.k!=="avg")leadVal[c.k]=Infinity; }
+    if(c.leadLow){ const v=rows.map(r=>r[c.k]).filter(x=>x!==null); leadVal[c.k]= v.length?Math.min(...v):null; }
+  });
+
+  // sort
+  if(sortKey){ rows.sort((a,b)=>{const x=a[sortKey],y=b[sortKey]; if(x===null)return 1; if(y===null)return -1; return sortDir*(x-y);}); }
+  else { rows.sort((a,b)=> ptype==="bat" ? (b.h-a.h)||(b.ab-a.ab) : (b.outs-a.outs)); }
+
+  // head
+  let h=`<tr><th class="name" data-k="name">선수</th>`;
+  cols.forEach(c=>{ const ar=sortKey===c.k?(sortDir===1?"ascending":"descending"):"none";
+    h+=`<th data-k="${c.k}" aria-sort="${ar}">${c.l} <span class="ar">${sortDir===1?"▲":"▼"}</span></th>`; });
+  document.querySelector("#formTable thead").innerHTML=h+"</tr>";
+
+  // body
+  const tb=document.querySelector("#formTable tbody");
+  if(!rows.length){ tb.innerHTML=`<tr><td class="name dim" colspan="${cols.length+1}">출전 기록이 없습니다.</td></tr>`; return; }
+  tb.innerHTML = rows.map(r=>{
+    const isMe=r.name===ME;
+    let tds=`<td class="name"><div class="who-cell"><span class="no">${r.no}</span><span class="nm">${r.name}</span>${isMe?'<span class="metag">나</span>':''}</div></td>`;
+    cols.forEach(c=>{
+      let v=r[c.k], disp, cls="";
+      if(c.fmt==="avg") disp = v===null?'<span class="dim">-</span>':f3(v);
+      else if(c.fmt==="era") disp = v===null?'<span class="dim">-</span>':v.toFixed(2);
+      else if(c.fmt==="num2") disp = v===null?'<span class="dim">-</span>':v.toFixed(2);
+      else disp = (v===undefined||v===null)?'<span class="dim">-</span>':v;
+      if(c.lead && v!==null && v===leadVal[c.k] && v>0) cls="lead";
+      if(c.leadLow && v!==null && v===leadVal[c.k]) cls="lead";
+      // trend arrow for avg vs season
+      let tr="";
+      if(c.trend && v!==null && r.seasonAvg!==null && win!==99){
+        if(v> r.seasonAvg+0.0005) tr='<span class="up">▲</span>';
+        else if(v< r.seasonAvg-0.0005) tr='<span class="down">▼</span>';
+      }
+      tds+=`<td class="${cls}">${disp}${tr}</td>`;
+    });
+    return `<tr class="${isMe?'me':''}">${tds}</tr>`;
+  }).join("");
+}
+document.querySelector("#formTable thead").addEventListener("click",e=>{
+  const th=e.target.closest("th"); if(!th||th.dataset.k==="name")return;
+  const k=th.dataset.k;
+  if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=-1;}
+  renderForm();
+});
+
+/* ===== PLAYER log ===== */
+const pick=document.getElementById("playerPick");
+const plist = players().sort((a,b)=> aggBat(b.name,GAMES.length).ab - aggBat(a.name,GAMES.length).ab || a.name.localeCompare(b.name,"ko"));
+pick.innerHTML = plist.map(p=>`<option value="${p.name}">${p.name} (${p.no})</option>`).join("");
+pick.value = plist.some(p=>p.name===ME)?ME:plist[0].name;
+pick.addEventListener("change",renderPlayer);
+
+function splitCard(label,gp,big,bigU,sub,hl){
+  return `<div class="scard ${hl?'hl':''}"><div class="lab"><span>${label}</span><span class="gp">${gp}경기</span></div>
+    <div class="big">${big}<span class="u">${bigU||''}</span></div><div class="sub">${sub}</div></div>`;
+}
+function renderPlayer(){
+  const name=pick.value;
+  const p=players().find(x=>x.name===name);
+  const isBatter=p.bats>0, isPitcher=p.pits>0;
+  document.getElementById("playerHead").innerHTML =
+    `<div class="phead"><span class="pno">#${p.no}</span><span class="pn">${name}</span>
+     ${name===ME?'<span class="ptag" style="color:var(--me);border-color:var(--me)">나</span>':''}
+     <span class="ptag">${isBatter?'타자':''}${isBatter&&isPitcher?' · ':''}${isPitcher?'투수':''}</span></div>`;
+
+  // splits
+  let sc="";
+  if(isBatter){
+    [["시즌",GAMES.length,1],["최근 5경기",5,0],["최근 3경기",3,0]].forEach(([lab,n,hl])=>{
+      const a=aggBat(name,n);
+      sc+=splitCard("타격 · "+lab, a.gp, a.avg===null?'-':f3(a.avg), "타율",
+        `<span>안타 <b>${a.h}</b>/${a.ab}</span><span>타점 <b>${a.rbi}</b></span><span>득점 <b>${a.r}</b></span><span>도루 <b>${a.sb}</b></span>`, hl);
+    });
+  }
+  if(isPitcher){
+    [["시즌",GAMES.length,1],["최근 5경기",5,0],["최근 3경기",3,0]].forEach(([lab,n,hl])=>{
+      const a=aggPit(name,n);
+      sc+=splitCard("투구 · "+lab, a.gp, a.era===null?'-':a.era.toFixed(2), "방어율",
+        `<span>이닝 <b>${outsToIp(a.outs)}</b></span><span>탈삼진 <b>${a.k}</b></span><span>볼넷 <b>${a.bb}</b></span><span>자책 <b>${a.er}</b></span><span>WHIP <b>${a.whip===null?'-':a.whip.toFixed(2)}</b></span>`, hl);
+    });
+  }
+  document.getElementById("playerSplits").innerHTML=sc;
+
+  // logs
+  let logs="";
+  if(isBatter){
+    let rows="";
+    GAMES.forEach(g=>{const x=g.bat.find(b=>b[1]===name);
+      rows+=`<tr><td class="name"><div class="who-cell"><span class="dim">${g.d}</span><span class="nm" style="font-size:12.5px">${g.opp}</span></div></td>
+      <td class="${g.res==='W'?'res-w':'res-l'}">${g.res} ${g.us}:${g.them}</td>`;
+      if(x){ const avg=x[2]>0?f3(x[3]/x[2]):'-';
+        rows+=`<td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${avg}</td>`;
+      } else rows+=`<td colspan="6" class="dim">결장</td>`;
+      rows+="</tr>";
+    });
+    logs+=`<div class="logtitle">타격 · 경기별 기록</div>
+      <div class="tablewrap"><table><thead><tr><th class="name">경기</th><th>결과</th><th>타수</th><th>안타</th><th>타점</th><th>득점</th><th>도루</th><th>타율</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if(isPitcher){
+    let rows="";
+    GAMES.forEach(g=>{const x=g.pit.find(b=>b[1]===name);
+      if(!x) return;
+      const outs=ipToOuts(x[3]); const era=eraOf(x[8],outs);
+      const rl=x[2]==="승"?"res-w":(x[2]==="패"?"res-l":"dim");
+      rows+=`<tr><td class="name"><div class="who-cell"><span class="dim">${g.d}</span><span class="nm" style="font-size:12.5px">${g.opp}</span></div></td>
+        <td class="${rl}">${x[2]==="-"?"—":x[2]}</td><td>${x[3]}</td><td>${x[4]}</td><td>${x[5]}</td><td>${x[6]}</td><td>${x[7]}</td><td>${x[8]}</td><td>${era===null?'-':era.toFixed(2)}</td></tr>`;
+    });
+    logs+=`<div class="logtitle">투구 · 경기별 기록</div>
+      <div class="tablewrap"><table><thead><tr><th class="name">경기</th><th>결과</th><th>이닝</th><th>피안타</th><th>볼넷</th><th>탈삼진</th><th>실점</th><th>자책</th><th>방어율</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  document.getElementById("playerLogs").innerHTML=logs;
+}
+
+renderForm();
+renderPlayer();
+</script>
+</body>
+</html>
